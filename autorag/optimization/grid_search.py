@@ -298,11 +298,11 @@ class GridSearchOptimizer:
                     temperature=config["temperature"]
                 )
                 
-                rag_results.append({
+                rag_results.append((qa_pair, {
                     "question": qa_pair["question"],
                     "answer": result["answer"],
                     "retrieved_docs": result["retrieved_docs"]
-                })
+                }))
                 
                 successful_queries += 1
                 
@@ -323,7 +323,7 @@ class GridSearchOptimizer:
                     "context_recall": []
                 }
                 
-                for qa_pair, rag_result in zip(qa_pairs, rag_results):
+                for qa_pair, rag_result in rag_results:
                     context = " ".join([doc["text"] for doc in rag_result.get("retrieved_docs", [])])
                     
                     scores = self.evaluator.evaluate(
