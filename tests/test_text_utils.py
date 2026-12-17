@@ -70,3 +70,22 @@ class TestChunkDocuments:
         large_chunks = chunk_documents(sample_documents, chunk_size=1000, chunk_overlap=100)
         # Smaller chunk size should produce more chunks
         assert len(small_chunks) >= len(large_chunks)
+
+
+@pytest.mark.parametrize("length", [301, 501, 1001, 1050])
+def test_every_window_adds_new_content(length):
+    text = "x" * length
+    chunks = chunk_text(text, "doc", 300, 50)
+    assert all(len(c["text"]) > 50 for c in chunks)
+    assert chunks[0]["text"] + "".join(c["text"][50:] for c in chunks[1:]) == text
+
+
+def test_punctuation_in_overlap_does_not_repeat_a_boundary():
+    chunks = chunk_text("abc.defghijk", "doc", 6, 3)
+    assert [c["text"] for c in chunks] == ["abc.", "bc.def", "defghi", "ghijk"]
+
+
+@pytest.mark.parametrize("size,overlap", [(0, 0), (10, -1), (10, 10), (10, 11)])
+def test_invalid_window(size, overlap):
+    with pytest.raises(ValueError):
+        chunk_text("sample", "doc", size, overlap)

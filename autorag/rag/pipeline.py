@@ -65,6 +65,9 @@ class RAGPipeline:
             chunk_overlap=self.chunk_overlap
         )
         
+        if not all_chunks:
+            return
+
         # Extract texts for embedding
         texts = [chunk["text"] for chunk in all_chunks]
         

@@ -4,7 +4,6 @@ All providers use OpenAI-compatible interface.
 """
 import time
 from typing import List, Dict, Any, Optional
-from groq import Groq
 
 
 class LLMClient:
@@ -34,6 +33,7 @@ class LLMClient:
         
         # Initialize appropriate client based on provider
         if provider == "groq":
+            from groq import Groq
             self.client = Groq(api_key=api_key)
         elif provider == "openai":
             from openai import OpenAI

@@ -2,7 +2,6 @@
 Embedding service using HuggingFace sentence-transformers.
 Supports multiple models with automatic dimension detection.
 """
-from sentence_transformers import SentenceTransformer
 from typing import List
 
 
@@ -18,6 +17,7 @@ class EmbeddingService:
         """
         self.model_name = model_name
         # Load model (downloads on first run, then cached locally)
+        from sentence_transformers import SentenceTransformer
         self.model = SentenceTransformer(model_name)
         # Auto-detect dimension from model (works for any model)
         self.dimension = self.model.get_sentence_embedding_dimension()

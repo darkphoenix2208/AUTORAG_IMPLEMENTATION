@@ -9,7 +9,7 @@ from unittest.mock import Mock, patch
 class TestChromaVectorStoreInterface:
     """Test ChromaVectorStore interface using mocks."""
     
-    @patch('autorag.rag.chroma_store.chromadb.PersistentClient')
+    @patch('autorag.rag.chroma_store._persistent_client')
     def test_init_creates_collection(self, mock_client):
         """Should create collection on init."""
         from autorag.rag.chroma_store import ChromaVectorStore
@@ -22,7 +22,7 @@ class TestChromaVectorStoreInterface:
         assert store.collection == mock_collection
         mock_client.return_value.get_or_create_collection.assert_called_once()
     
-    @patch('autorag.rag.chroma_store.chromadb.PersistentClient')
+    @patch('autorag.rag.chroma_store._persistent_client')
     def test_count_returns_collection_count(self, mock_client):
         """count() should return collection count."""
         from autorag.rag.chroma_store import ChromaVectorStore
@@ -35,7 +35,7 @@ class TestChromaVectorStoreInterface:
         
         assert store.count() == 42
     
-    @patch('autorag.rag.chroma_store.chromadb.PersistentClient')
+    @patch('autorag.rag.chroma_store._persistent_client')
     def test_get_stats_returns_dict(self, mock_client):
         """get_stats() should return stats dict."""
         from autorag.rag.chroma_store import ChromaVectorStore
@@ -50,7 +50,7 @@ class TestChromaVectorStoreInterface:
         assert stats["total_vector_count"] == 10
         assert stats["collection_name"] == "mytest"
     
-    @patch('autorag.rag.chroma_store.chromadb.PersistentClient')
+    @patch('autorag.rag.chroma_store._persistent_client')
     def test_upsert_documents_calls_collection(self, mock_client):
         """upsert_documents should call collection.upsert."""
         from autorag.rag.chroma_store import ChromaVectorStore
@@ -67,7 +67,7 @@ class TestChromaVectorStoreInterface:
         
         assert mock_collection.upsert.called
     
-    @patch('autorag.rag.chroma_store.chromadb.PersistentClient')
+    @patch('autorag.rag.chroma_store._persistent_client')
     def test_search_returns_formatted_results(self, mock_client):
         """search should return formatted results."""
         from autorag.rag.chroma_store import ChromaVectorStore

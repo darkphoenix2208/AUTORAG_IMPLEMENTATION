@@ -78,3 +78,11 @@ class TestRAGConfigValidation:
         """Should accept temperature in valid range [0, 2]."""
         config = RAGConfig(temperature=[0.0, 1.0, 2.0])
         assert config.temperature == [0.0, 1.0, 2.0]
+
+
+def test_all_grid_combinations_must_advance():
+    assert RAGConfig(chunk_size=[20], chunk_overlap=[0]).chunk_overlap == [0]
+    with pytest.raises(ValidationError):
+        RAGConfig(chunk_size=[20, 100], chunk_overlap=[0, 20])
+    with pytest.raises(ValidationError):
+        RAGConfig(chunk_size=[20])  # default overlap is 50

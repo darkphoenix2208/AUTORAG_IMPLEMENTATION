@@ -139,7 +139,7 @@ class RAGConfig(BaseModel):
         description="Chunk sizes to try (characters)"
     )
     chunk_overlap: List[int] = Field(
-        default=[50],
+        default=[50], validate_default=True,
         description="Chunk overlaps to try (characters)"
     )
     embedding_model: List[str] = Field(
@@ -157,7 +157,15 @@ class RAGConfig(BaseModel):
         description="LLM temperature values"
     )
     
-    @field_validator("chunk_size", "chunk_overlap", "top_k")
+    @field_validator("chunk_overlap", mode="after")
+    @classmethod
+    def validate_overlap(cls, v: List[int], info: ValidationInfo) -> List[int]:
+        sizes = info.data.get("chunk_size")
+        if not v or min(v) < 0 or (sizes and max(v) >= min(sizes)):
+            raise ValueError("Every overlap must be nonnegative and smaller than every chunk size")
+        return v
+
+    @field_validator("chunk_size", "top_k")
     @classmethod
     def validate_positive_ints(cls, v: List[int]) -> List[int]:
         """Ensure all values are positive integers."""

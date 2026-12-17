@@ -24,9 +24,13 @@ def chunk_text(
     Returns:
         List of chunk documents with 'id', 'text', 'metadata'
     """
+    if chunk_size <= 0 or not 0 <= chunk_overlap < chunk_size:
+        raise ValueError("Require 0 <= chunk_overlap < chunk_size")
     chunks = []
     text = text.strip()
     
+    if not text:
+        return []
     if len(text) <= chunk_size:
         return [{"id": f"{doc_id}_0", "text": text, "metadata": {"source": doc_id, "chunk": 0}}]
     
@@ -38,13 +42,13 @@ def chunk_text(
         
         # Try to break at sentence boundary
         if end < len(text):
-            search_start = max(end - 100, start)
+            search_start = max(end - 100, start + chunk_overlap)
             best_break = max(
                 text.rfind('.', search_start, end),
                 text.rfind('?', search_start, end),
                 text.rfind('!', search_start, end)
             )
-            if best_break > search_start:
+            if best_break >= search_start:
                 end = best_break + 1
         
         chunk_text_str = text[start:end].strip()
@@ -56,12 +60,11 @@ def chunk_text(
             })
             chunk_idx += 1
         
-        # CRITICAL: Always advance by at least 1 to prevent infinite loop
-        new_start = max(end - chunk_overlap, start + 1)
-        if new_start >= len(text):
+        # A final partial window already contains the end of the document.
+        if end >= len(text):
             break
-        start = new_start
-    
+        start = end - chunk_overlap
+
     return chunks
 
 

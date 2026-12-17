@@ -19,6 +19,7 @@ langchain-pinecone
 langchain-community
 
 # Vector Database
+chromadb>=0.4.0
 pinecone-client
 sentence-transformers
 

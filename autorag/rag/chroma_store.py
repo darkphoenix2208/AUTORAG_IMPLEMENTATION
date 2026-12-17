@@ -2,8 +2,12 @@
 Local vector store using ChromaDB.
 Stores embeddings locally - no API key required, unlimited usage.
 """
-import chromadb
 from typing import List, Dict, Any
+
+
+def _persistent_client(path):
+    import chromadb
+    return chromadb.PersistentClient(path=path)
 
 
 class ChromaVectorStore:
@@ -24,7 +28,7 @@ class ChromaVectorStore:
         self.collection_name = collection_name
         
         # Initialize persistent client (data survives restarts)
-        self.client = chromadb.PersistentClient(path=persist_dir)
+        self.client = _persistent_client(path=persist_dir)
         
         # Get or create collection with cosine similarity
         self.collection = self.client.get_or_create_collection(

@@ -82,6 +82,9 @@ class TestRAGPipelineIndexing:
         
         # Should not raise
         pipeline.index_documents([])
+        pipeline.index_documents([{"id": "blank", "text": "   "}])
+        mock_embed.return_value.embed_batch.assert_not_called()
+        mock_store.return_value.upsert_documents.assert_not_called()
 
 
 class TestRAGPipelineQuery:

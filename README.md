@@ -5,35 +5,37 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Made by darkphoenix2208](https://img.shields.io/badge/Made%20by-darkphoenix2208-lightblue)](https://github.com/darkphoenix2208)
 
-**Stop guessing your RAG configuration. Let AutoRAG find the optimal one for your data.**
+AutoRAG-Optim compares retrieval and generation settings on questions drawn from your documents. It groups runs by chunk size, overlap and embedding model so that trials with different retrieval depths and temperatures can reuse an index. Choose grid search for exhaustive comparisons or Optuna for a fixed trial budget.
 
-AutoRAG-Optim is a powerful, production-ready CLI tool that automatically discovers the best RAG (Retrieval-Augmented Generation) hyperparameters for your specific database and use case. Instead of manually testing hundreds of parameter combinations and wasting weeks on trial-and-error, run one command and get a fully optimized, production-ready configuration for your data in just hours.
+**Data handling.** Embeddings and ChromaDB storage run locally. Question generation, answer generation and LLM evaluation can send document excerpts to the configured provider. Use a permitted dataset and review the provider’s retention settings before running those stages.
 
-🎯 **Key Problem Solved:** RAG systems are incredibly sensitive to configuration. A small change in chunk size or embedding model can cut your accuracy in half or double your costs. AutoRAG-Optim eliminates guesswork with data-driven optimization.
+## Try the indexer offline
 
-## 💡 Why AutoRAG-Optim?
+From the repository root with Python 3.12, run the same checks as the offline CI job.
 
-Most teams waste **4-8 weeks** manually tuning RAG settings—chunk sizes, embedding models, retrieval counts—without knowing what actually works best for their specific data and use case. Even worse, they optimize for the wrong metrics or don't evaluate properly.
+```bash
+python -m pip install pytest 'pydantic>=2' pyyaml numpy optuna rich
+python -m pytest -q tests --ignore=tests/test_embeddings.py
+```
 
-### The AutoRAG-Optim Solution
+The following example exercises the actual chunker without downloading a model or using an API key.
 
-✅ **Generates synthetic test data** from your documents (no manual labeling needed—saves weeks of work)
-✅ **Intelligently searches** the configuration space using Bayesian optimization (20-30 experiments instead of 1000+)
-✅ **Evaluates with real metrics** (accuracy, faithfulness, relevancy, context recall)
-✅ **Runs entirely locally** (ChromaDB for vectors—no expensive Pinecone API calls)
-✅ **Works with any database** (Supabase, MongoDB, PostgreSQL)
-✅ **Supports multiple LLMs** (Groq, OpenAI, OpenRouter)
+```python
+from autorag.utils.text_utils import chunk_text
 
-**Typical Results:** 
-- 🔥 30-40% cost reduction (fewer API calls with optimized retrieval)
-- 📈 20-35% accuracy improvement over default settings
-- ⚡ Complete optimization in hours, not weeks
+text = "0123456789" * 105
+chunks = chunk_text(text, "demo", chunk_size=300, chunk_overlap=50)
+print([len(c["text"]) for c in chunks])  # [300, 300, 300, 300]
+assert chunks[0]["text"] + "".join(c["text"][50:] for c in chunks[1:]) == text
+```
+
+The four windows cover all 1,050 characters. A fifth window would contain only the previous window’s final 50 characters. Overlap is measured in characters, may be zero and must be smaller than every candidate chunk size. For the full embedding integration suite, install the project dependencies and run `python -m pytest tests` with the MiniLM model available.
 
 ## ✨ Features
 
 | Feature                              | Description                                                                        |
 | ------------------------------------ | ---------------------------------------------------------------------------------- |
-| 🔍 **Smart Optimization**       | Bayesian or Grid Search to find optimal parameters in 20-30 experiments            |
+| 🔍 **Smart Optimization**       | Bayesian search with a trial budget or exhaustive grid search            |
 | ⚡ **Two-Phase Architecture**   | Expensive indexing params tested separately from fast query params                 |
 | 📊 **5 Tunable Parameters**     | `chunk_size`, `chunk_overlap`, `embedding_model`, `top_k`, `temperature` |
 | 🤖 **Synthetic Q&A Generation** | Auto-generate test questions from your documents using LLM                         |
@@ -42,7 +44,7 @@ Most teams waste **4-8 weeks** manually tuning RAG settings—chunk sizes, embed
 | 🔌 **Multi-Database Support**   | Supabase Storage, MongoDB, PostgreSQL                                              |
 | 🧠 **Multi-LLM Support**        | Groq, OpenAI, OpenRouter                                                           |
 | 📋 **Rich CLI Output**          | Beautiful terminal output with progress bars, tables, and HTML reports             |
-| 🔒 **Privacy-Focused**         | Run entirely on your infrastructure—no data sent to third parties                 |
+| 🔒 **Data handling**         | Local indexing with configurable hosted generation providers                 |
 | 💾 **Reproducible Results**     | Save configs, compare experiments, version control your optimizations             |
 | ⏱️ **Progress Tracking**        | Real-time progress updates and estimated time remaining                           |
 
@@ -113,8 +115,8 @@ api_keys:
   groq: your-groq-api-key
 
 rag:
-  chunk_size: [256, 512, 1024]          # Sizes to test
-  chunk_overlap: [50, 100]              # Overlap percentages
+  chunk_size: [256, 512, 1024]          # Sizes in characters
+  chunk_overlap: [50, 100]              # Overlap in characters, smaller than every chunk size
   embedding_model:
     - all-MiniLM-L6-v2                  # Embedding model
   top_k: [3, 5, 10]                     # Retrieval counts
@@ -269,7 +271,7 @@ Where:
 ### Cost Optimization Tips
 
 1. **Start small**: Use 20 questions and 10 experiments to validate your setup
-2. **Use Bayesian**: Typically finds good configs with 30-40% fewer experiments than grid search
+2. **Use Bayesian**: Set a trial budget and compare scores against a baseline
 3. **Reduce test questions**: 20-30 questions is often enough to rank configurations effectively
 4. **Use Groq**: Free tier is incredibly generous for this use case
 5. **Cache results**: If re-running, configs are cached—only new experiments pay costs
@@ -302,7 +304,7 @@ Where:
 ### Cost Saving Tips
 
 - Start with fewer experiments (10-15) to validate your setup
-- Use `bayesian` strategy—it finds good configs with 30-40% fewer experiments than grid search
+- Use `bayesian` strategy—set a trial budget for large search spaces
 - Reduce `test_questions` for initial exploration (20-30 is enough to rank configs)
 
 ## 🏗️ How It Works (Architecture)
