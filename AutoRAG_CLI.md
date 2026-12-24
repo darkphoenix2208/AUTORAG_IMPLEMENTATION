@@ -20,7 +20,7 @@ A pip-installable tool that optimizes RAG configurations automatically. Users ru
 
 ```bash
 # User installs
-pip install autorag-optimizer
+pip install autorag-optim
 
 # User configures (create config.yaml manually)
 # See config.yaml.example for template
